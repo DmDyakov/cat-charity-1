@@ -44,4 +44,4 @@ class CharityProjectDB(CharityProjectBase):
     create_date: datetime
     close_date: Optional[datetime] = None
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, extra='forbid')

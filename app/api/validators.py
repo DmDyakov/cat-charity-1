@@ -62,6 +62,6 @@ def check_full_amount_not_less_invested(
 ) -> None:
     if full_amount < invested_amount:
         raise HTTPException(
-            status_code=422,
+            status_code=400,
             detail='Нельзя установить требуемую сумму меньше внесённой!',
         )

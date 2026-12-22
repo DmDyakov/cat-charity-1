@@ -24,6 +24,25 @@ router = APIRouter()
 
 SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
 
+ERROR_SCHEMA = {
+    'type': 'object',
+    'properties': {'detail': {'type': 'string'}},
+}
+
+PROJECT_NOT_FOUND_EXAMPLE = {'detail': 'Целевой проект не найден!'}
+
+
+def error_response(description: str, examples: dict) -> dict:
+    return {
+        'description': description,
+        'content': {
+            'application/json': {
+                'schema': ERROR_SCHEMA,
+                'examples': examples,
+            },
+        },
+    }
+
 
 @router.get(
     '/',
@@ -41,6 +60,21 @@ async def get_all_charity_projects(
     '/',
     response_model=CharityProjectDB,
     response_model_exclude_none=True,
+    responses={
+        400: error_response(
+            'Имя проекта должно быть уникальным',
+            {
+                'notUniqueName': {
+                    'summary': 'Имя уже занято',
+                    'value': {
+                        'detail': (
+                            'Проект с таким названием уже существует!'
+                        )
+                    },
+                },
+            },
+        ),
+    },
 )
 async def create_charity_project(
     project_in: CharityProjectCreate,
@@ -63,6 +97,45 @@ async def create_charity_project(
     '/{project_id}',
     response_model=CharityProjectDB,
     response_model_exclude_none=True,
+    responses={
+        400: error_response(
+            'Недопустимая операция редактирования',
+            {
+                'projectClosed': {
+                    'summary': 'Проект закрыт',
+                    'value': {
+                        'detail': 'Закрытый проект нельзя редактировать!'
+                    },
+                },
+                'notUniqueName': {
+                    'summary': 'Имя уже занято',
+                    'value': {
+                        'detail': (
+                            'Проект с таким названием уже существует!'
+                        )
+                    },
+                },
+                'fullAmountTooLow': {
+                    'summary': 'Сумма меньше внесённой',
+                    'value': {
+                        'detail': (
+                            'Нельзя установить требуемую сумму '
+                            'меньше внесённой!'
+                        )
+                    },
+                },
+            },
+        ),
+        404: error_response(
+            'Целевой проект не найден',
+            {
+                'notFound': {
+                    'summary': 'Проект не найден',
+                    'value': PROJECT_NOT_FOUND_EXAMPLE,
+                },
+            },
+        ),
+    },
 )
 async def update_charity_project(
     project_id: int,
@@ -88,6 +161,35 @@ async def update_charity_project(
     '/{project_id}',
     response_model=CharityProjectDB,
     response_model_exclude_none=True,
+    responses={
+        400: error_response(
+            'Проект нельзя удалить',
+            {
+                'projectClosed': {
+                    'summary': 'Проект закрыт',
+                    'value': {'detail': 'Закрытый проект нельзя удалить!'},
+                },
+                'projectWithInvestments': {
+                    'summary': 'В проект внесены средства',
+                    'value': {
+                        'detail': (
+                            'Нельзя удалить проект, в который уже '
+                            'внесены средства!'
+                        )
+                    },
+                },
+            },
+        ),
+        404: error_response(
+            'Целевой проект не найден',
+            {
+                'notFound': {
+                    'summary': 'Проект не найден',
+                    'value': PROJECT_NOT_FOUND_EXAMPLE,
+                },
+            },
+        ),
+    },
 )
 async def delete_charity_project(
     project_id: int,

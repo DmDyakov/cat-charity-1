@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_async_session
+from app.crud.charity_project import charity_project_crud
 from app.crud.donation import donation_crud
-from app.models.donation import Donation
 from app.schemas.donation import (
     DonationCreate,
     DonationDB,
@@ -43,8 +43,12 @@ async def create_donation(
 
     Средства автоматически инвестируются в открытые целевые проекты.
     """
-    donation = Donation(**donation_in.model_dump())
-    session.add(donation)
-    await invest(session)
-    await session.refresh(donation)
-    return donation
+    new_donation = await donation_crud.create(
+        donation_in, session, commit=False
+    )
+    open_projects = await charity_project_crud.get_open_projects(session)
+    changed_projects = invest(new_donation, open_projects)
+    session.add_all(changed_projects)
+    await session.commit()
+    await session.refresh(new_donation)
+    return new_donation

@@ -12,7 +12,7 @@ from app.api.validators import (
 )
 from app.core.db import get_async_session
 from app.crud.charity_project import charity_project_crud
-from app.models.charity_project import CharityProject
+from app.crud.donation import donation_crud
 from app.schemas.charity_project import (
     CharityProjectCreate,
     CharityProjectDB,
@@ -86,9 +86,15 @@ async def create_charity_project(
     в новый проект.
     """
     await check_name_duplicate(project_in.name, session)
-    new_project = CharityProject(**project_in.model_dump())
-    session.add(new_project)
-    await invest(session)
+    new_project = await charity_project_crud.create(
+        project_in, session, commit=False
+    )
+    unrealized_donations = await donation_crud.get_unallocated_donations(
+        session
+    )
+    changed_donations = invest(new_project, unrealized_donations)
+    session.add_all(changed_donations)
+    await session.commit()
     await session.refresh(new_project)
     return new_project
 

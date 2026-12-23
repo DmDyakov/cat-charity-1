@@ -28,12 +28,16 @@ class CRUDBase:
         self,
         obj_in,
         session: AsyncSession,
+        commit: bool = True,
     ):
         obj_in_data = obj_in.model_dump()
         db_obj = self.model(**obj_in_data)
         session.add(db_obj)
-        await session.commit()
-        await session.refresh(db_obj)
+        if commit:
+            await session.commit()
+            await session.refresh(db_obj)
+        else:
+            await session.flush()
         return db_obj
 
     async def update(

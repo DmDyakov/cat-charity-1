@@ -95,6 +95,6 @@ alembic/          # миграции
 |---|---|---|
 | `APP_TITLE` | название приложения в Swagger | `Благотворительный фонд поддержки котиков QRKot` |
 | `DESCRIPTION` | описание приложения в Swagger | `Сервис для поддержки котиков` |
-| `DATABASE_URL` | строка подключения к БД | `sqlite+aiosqlite:///./fastapi.db` |
+| `DATABASE_URL` | строка подключения к БД | `sqlite+aiosqlite:///./qrkot.db` |
 
 Файл `.env` не хранится в git (см. `.gitignore`).

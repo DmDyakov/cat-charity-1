@@ -9,10 +9,18 @@ from pydantic import (
     field_validator,
 )
 
+from app.core.constants import (
+    DESCRIPTION_MIN_LENGTH,
+    NAME_MAX_LENGTH,
+    NAME_MIN_LENGTH,
+)
+
 
 class CharityProjectBase(BaseModel):
-    name: str = Field(..., min_length=5, max_length=100)
-    description: str = Field(..., min_length=10)
+    name: str = Field(
+        ..., min_length=NAME_MIN_LENGTH, max_length=NAME_MAX_LENGTH
+    )
+    description: str = Field(..., min_length=DESCRIPTION_MIN_LENGTH)
     full_amount: PositiveInt
 
 
@@ -22,9 +30,13 @@ class CharityProjectCreate(CharityProjectBase):
 
 class CharityProjectUpdate(BaseModel):
     name: Optional[str] = Field(
-        default=None, min_length=5, max_length=100
+        default=None,
+        min_length=NAME_MIN_LENGTH,
+        max_length=NAME_MAX_LENGTH,
     )
-    description: Optional[str] = Field(default=None, min_length=10)
+    description: Optional[str] = Field(
+        default=None, min_length=DESCRIPTION_MIN_LENGTH
+    )
     full_amount: Optional[PositiveInt] = None
 
     model_config = ConfigDict(extra='forbid')
